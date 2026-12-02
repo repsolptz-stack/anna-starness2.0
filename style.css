@@ -894,7 +894,8 @@ body.audio-playing .bandlink-btn{
   padding:0 2.25rem;
   border-radius:999px;
   background: var(--accent);
-  font-size:.8125rem;
+  color: #fff;
+  text-decoration: none;
   letter-spacing:.16em;
   text-transform:uppercase;
   font-weight:500;
