@@ -445,7 +445,7 @@ buttons.forEach(btn => {
   audio.addEventListener('ended', () => {
     resetUI(audio);
 
-    if (bar) bar.style.transform = 'scaleX(0)';
+    if (bar) bar.style.width = '0%';
     if (current) current.textContent = '0:00';
 
     syncRec();
@@ -462,7 +462,7 @@ buttons.forEach(btn => {
       ? audio.currentTime / audio.duration * 100
       : 0;
 
-    if (bar) bar.style.transform = 'scaleX(' + (pct / 100) + ')';
+    if (bar) bar.style.width = pct + '%';
     if (current) current.textContent = formatTime(audio.currentTime);
 
     if (progress) {
