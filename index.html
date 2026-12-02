@@ -505,14 +505,6 @@ animate("#hero-tagline",   { opacity: [0, 1], y: [20, 0] }, { duration: 0.6, del
 animate("#hero-genre",     { opacity: [0, 1], y: [20, 0] }, { duration: 0.6, delay: 0.4, ease: "easeOut" })
 animate(".scroll-hint",    { opacity: [0, 1] },                { duration: 0.8, delay: 1.0 })
 
-// 2. Улучшаем твой .reveal — делаем плавнее через Motion (дополняет твой CSS)
-inView(".reveal:not(.active)", ({ target }) => {
-  animate(target,
-    { opacity: [0, 1], y: [18, 0], filter: ["blur(6px)", "blur(0px)"] },
-    { duration: 1, ease: [0.16, 1, 0.3, 1] }
-  )
-  target.classList.add("active")
-}, { once: true, margin: "0px 0px -100px" })
 
 // 3. Навигация — появление при загрузке
 animate(".brand",     { opacity: [0, 1], x: [-20, 0] }, { duration: 0.5, delay: 0.1 })

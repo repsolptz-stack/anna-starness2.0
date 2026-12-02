@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 
+document.documentElement.classList.add('js');
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
@@ -410,7 +411,7 @@ buttons.forEach(btn => {
   audio.addEventListener('ended', () => {
     resetUI(audio);
 
-    if (bar) bar.style.width = '0%';
+    if (bar) bar.style.transform = 'scaleX(0)';
     if (current) current.textContent = '0:00';
 
     syncRec();
@@ -427,7 +428,7 @@ buttons.forEach(btn => {
       ? audio.currentTime / audio.duration * 100
       : 0;
 
-    if (bar) bar.style.width = pct + '%';
+    if (bar) bar.style.transform = 'scaleX(' + (pct / 100) + ')';
     if (current) current.textContent = formatTime(audio.currentTime);
 
     if (progress) {
@@ -472,29 +473,30 @@ buttons.forEach(btn => {
   });
 });
 
-/* MOOD SWITCH */
+/* MOOD SWITCH — с поддержкой localStorage */
+function applyTheme(theme) {
+  document.body.classList.remove('theme-ether', 'theme-fire');
+  $$('[data-theme]').forEach(b => {
+    b.classList.remove('ether-active', 'fire-active');
+    b.setAttribute('aria-pressed', 'false');
+  });
+  document.body.classList.add(`theme-${theme}`);
+  const btn = $('[data-theme="' + theme + '"]');
+  btn?.classList.add(`${theme}-active`);
+  btn?.setAttribute('aria-pressed', 'true');
+}
+
+// Восстановление темы при загрузке
+const savedTheme = localStorage.getItem('anna-starness-theme');
+if (savedTheme && (savedTheme === 'ether' || savedTheme === 'fire')) {
+  applyTheme(savedTheme);
+}
+
 $$('[data-theme]').forEach(btn => {
   btn.addEventListener('click', () => {
     const theme = btn.dataset.theme;
-
-    document.body.classList.remove(
-      'theme-ether',
-      'theme-fire'
-    );
-
-    $$('[data-theme]').forEach(b => {
-      b.classList.remove(
-        'ether-active',
-        'fire-active'
-      );
-
-      b.setAttribute('aria-pressed', 'false');
-    });
-
-    document.body.classList.add(`theme-${theme}`);
-
-    btn.classList.add(`${theme}-active`);
-    btn.setAttribute('aria-pressed', 'true');
+    applyTheme(theme);
+    localStorage.setItem('anna-starness-theme', theme);
   });
 });
 
@@ -623,7 +625,7 @@ $('#story-btn').addEventListener('click', async () => {
 
     x.fillStyle =
       getComputedStyle(document.body)
-        .getPropertyValue('--ambient') ||
+        .getPropertyValue('--ambient').trim() ||
       'rgba(138,28,36,.2)';
 
     x.fillRect(0, 0, 1080, 1920);

@@ -264,7 +264,7 @@ body.audio-playing .mood-ambient{
 }
 .hero-title{
   margin:0;
-  font-size:15vw;
+  font-size:clamp(4rem, 15vw, 9rem);
   line-height:.85;
   letter-spacing:-.03em;
   font-weight:500;
@@ -482,12 +482,12 @@ body.audio-playing .mood-ambient{
   font-style:italic;
 }
 .mood-item.ether-active{
-  border-color:#5b859c;
-  box-shadow:0 0 35px rgba(91,133,156,.27);
+  border-color:var(--accent);
+  box-shadow:0 0 35px var(--glow);
 }
 .mood-item.fire-active{
-  border-color:#b84a27;
-  box-shadow:0 0 35px rgba(184,74,39,.27);
+  border-color:var(--accent);
+  box-shadow:0 0 35px var(--glow);
 }
 .mood-hint{
   margin:1rem 0 0;
@@ -604,12 +604,9 @@ body.audio-playing .mood-ambient{
 .play-btn.is-playing .play-icon{display:none}
 .play-btn.is-playing .pause-icon{display:block}
 .play-btn.is-playing{
-  background:#f5f5f5;
-  color:#090909;
-  /* Fallback для старых Safari */
-  background-color: rgba(138, 28, 36, 0.5);
-  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
-  box-shadow:0 0 0 6px var(--glow),0 0 20px var(--glow);
+  background: #f5f5f5;
+  color: #090909;
+  box-shadow: 0 0 0 6px var(--glow), 0 0 20px var(--glow);
 }
 .play-btn svg{width:1rem;height:1rem}
 .track-info{min-width:0}
@@ -690,12 +687,17 @@ body.audio-playing .mood-ambient{
 }
 .progress-bar{
   position:absolute;
-  inset:0 auto 0 0;
-  width:0;
+  left:0;
+  top:0;
+  bottom:0;
+  width:100%;
   background:var(--accent);
   border-radius:99px;
   box-shadow:0 0 10px var(--glow);
   pointer-events:none;
+  transform:scaleX(0);
+  transform-origin:left center;
+  transition:transform 0.1s linear;
 }
 
 /* ============ MUSIC ACTIONS / STREAM PANEL ============ */
@@ -755,9 +757,7 @@ body.audio-playing .mood-ambient{
   min-height:56px;
   padding:0 2rem;
   border-radius:999px;
-  /* Fallback для старых Safari */
-  background-color: rgba(138, 28, 36, 0.5);
-  background-color: color-mix(in srgb, var(--accent) 100%, transparent);
+  background: var(--accent);
   color:#fff;
   text-decoration:none;
   font-size:.8125rem;
@@ -893,11 +893,7 @@ body.audio-playing .bandlink-btn{
   min-height:56px;
   padding:0 2.25rem;
   border-radius:999px;
-  /* Fallback для старых Safari */
-  background-color: rgba(138, 28, 36, 0.5);
-  background-color: color-mix(in srgb, var(--accent) 100%, transparent);
-  color:#fff;
-  text-decoration:none;
+  background: var(--accent);
   font-size:.8125rem;
   letter-spacing:.16em;
   text-transform:uppercase;
@@ -1032,13 +1028,8 @@ body.audio-playing .vk-btn{
   background:rgba(12,12,12,.72);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  /* Fallback для старых Safari */
-  border-color: rgba(138, 28, 36, 0.5);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   border-width: 1px;
-  border-style: solid;
-  box-shadow:0 8px 32px rgba(0,0,0,.55),0 0 24px var(--ambient);
-  color:var(--fg);
+  border-color: var(--accent);
   text-decoration:none;
   font-size:.72rem;
   letter-spacing:.18em;
@@ -1099,6 +1090,7 @@ body.audio-playing .cta-eq span{
 }
 
 /* ============ REVEAL ============ */
+html.js .reveal{opacity:0}
 .reveal{
   opacity:0;
   transform:translateY(18px);
