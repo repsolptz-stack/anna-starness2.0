@@ -1005,10 +1005,12 @@ body.audio-playing .vk-btn{
 #sticky-cta{
   position:fixed;
   bottom:calc(1rem + env(safe-area-inset-bottom));
-  left:50%;
-  transform:translate(-50%,6rem);
-  width:calc(100% - 2rem);
+  left:1rem;
+  right:1rem;
+  transform:translateY(6rem);
+  width:auto;
   max-width:24rem;
+  margin:0 auto;
   z-index:50;
   opacity:0;
   pointer-events:none;
@@ -1016,7 +1018,7 @@ body.audio-playing .vk-btn{
 }
 #sticky-cta.is-visible{
   opacity:1;
-  transform:translate(-50%,0);
+  transform:translateY(0);
   pointer-events:auto;
 }
 .sticky-cta-link{
