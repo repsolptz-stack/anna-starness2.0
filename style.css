@@ -1028,8 +1028,7 @@ body.audio-playing .vk-btn{
   background:rgba(12,12,12,.72);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  border-width: 1px;
-  border-color: var(--accent);
+  border: 1px solid var(--accent);
   text-decoration:none;
   font-size:.72rem;
   letter-spacing:.18em;
