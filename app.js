@@ -13,6 +13,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const siteUrl = 'https://repsolptz-stack.github.io/anna-starness2.0/';
 
 let activeTitle = 'Безупречная любовь';
+let activeId = 'track1';
 let transitionBusy = false;
 let audioContext = null;
 let raf = null;
@@ -47,6 +48,32 @@ function showToast(message) {
 
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+}
+
+/* MEDIA SESSION */
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: activeTitle,
+      artist: 'ANNA STARNESS',
+      album: 'Anna Starness',
+      artwork: [
+        { src: './images/hero.jpg', sizes: '512x512', type: 'image/jpeg' }
+      ]
+    });
+  } catch (_) {}
+}
+
+if ('mediaSession' in navigator) {
+  try {
+    navigator.mediaSession.setActionHandler('play', () => toggleTrack(activeId));
+    navigator.mediaSession.setActionHandler('pause', () => {
+      const audio = $(`#audio-${activeId}`);
+      if (audio && !audio.paused) toggleTrack(activeId);
+    });
+  } catch (_) {}
 }
 
 const formatTime = n =>
@@ -131,6 +158,7 @@ function makeVisualizer(audio, card) {
     audio,
     bars: [...wave.children],
     analyser: null,
+    gain: null,
     data: null,
     phase: Math.random() * 6
   };
@@ -153,8 +181,8 @@ function connectVisualizer(audio, item) {
     audioContext ||= new AC();
 
     const source = audioContext.createMediaElementSource(audio);
-    const analyser = audioContext.createAnalyser();
     const gain = audioContext.createGain();
+    const analyser = audioContext.createAnalyser();
 
     analyser.fftSize = 256;
     analyser.smoothingTimeConstant = .82;
@@ -231,7 +259,7 @@ function startWaves() {
   }
 }
 
-/* AUDIO FADE */
+/* AUDIO FADE — через GainNode (работает на iOS), fallback на volume */
 const fadeJobs = new WeakMap();
 
 function fade(audio, target, duration = 420) {
@@ -338,8 +366,9 @@ async function toggleTrack(id) {
     }
 
     activeTitle = card.dataset.title || 'ANNA STARNESS';
+    activeId = id;
+    updateMediaSession();
 
-    /* Crossfade сокращён до 800 мс (было 2000) */
     await Promise.all([
       fade(audio, 1, 800),
       ...others.map(other => fade(other, 0, 800))
@@ -385,6 +414,11 @@ buttons.forEach(btn => {
   makeVisualizer(audio, card);
 
   btn.addEventListener('click', () => toggleTrack(id));
+
+  /* Файл трека не загрузился — сообщаем, а не молчим */
+  audio.addEventListener('error', () => {
+    showToast('Файл трека не загрузился. Слушайте на band.link 🎧');
+  });
 
   const progress = $('.progress-container', card);
   const bar = $('.progress-bar', card);
@@ -453,6 +487,34 @@ buttons.forEach(btn => {
     seek(e.clientX);
   });
 
+  /* DRAG-ПЕРЕМОТКА: палец/мышь тянут полосу, live-предпросмотр */
+  let dragging = false;
+
+  progress.addEventListener('pointerdown', e => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+    dragging = true;
+    progress.setPointerCapture(e.pointerId);
+
+    /* Отключаем сглаживание на время перетаскивания */
+    if (bar) bar.style.transition = 'none';
+
+    seek(e.clientX);
+  });
+
+  progress.addEventListener('pointermove', e => {
+    if (dragging) seek(e.clientX);
+  });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (bar) bar.style.transition = '';
+  };
+
+  progress.addEventListener('pointerup', endDrag);
+  progress.addEventListener('pointercancel', endDrag);
+
   progress.addEventListener('keydown', e => {
     if (!Number.isFinite(audio.duration)) return;
 
@@ -473,7 +535,7 @@ buttons.forEach(btn => {
   });
 });
 
-/* MOOD SWITCH — с поддержкой localStorage */
+/* MOOD SWITCH — с сохранением выбора */
 function applyTheme(theme) {
   document.body.classList.remove('theme-ether', 'theme-fire');
   $$('[data-theme]').forEach(b => {
@@ -486,7 +548,6 @@ function applyTheme(theme) {
   btn?.setAttribute('aria-pressed', 'true');
 }
 
-// Восстановление темы при загрузке
 const savedTheme = localStorage.getItem('anna-starness-theme');
 if (savedTheme && (savedTheme === 'ether' || savedTheme === 'fire')) {
   applyTheme(savedTheme);
@@ -500,7 +561,7 @@ $$('[data-theme]').forEach(btn => {
   });
 });
 
-/* REVEAL ANIMATIONS */
+/* REVEAL ANIMATIONS — единственная система анимации прокрутки */
 $$('.reveal').forEach(el => {
   if (reduced || !('IntersectionObserver' in window)) {
     el.classList.add('active');
@@ -582,11 +643,6 @@ $('#story-btn').addEventListener('click', async () => {
     x.fillStyle = '#090909';
     x.fillRect(0, 0, 1080, 1920);
 
-    /*
-      Сначала пробуем WebP.
-      Если файла нет или он не загрузился — используем JPG.
-      Добавлен crossOrigin = "anonymous" для предотвращения "Tainted Canvas"
-    */
     const loadImage = src => new Promise((resolve, reject) => {
       const image = new Image();
       image.crossOrigin = 'anonymous';
@@ -671,10 +727,7 @@ $('#story-btn').addEventListener('click', async () => {
 
     x.beginPath();
 
-    x.moveTo(
-      pill.left + pill.radius,
-      pill.top
-    );
+    x.moveTo(pill.left + pill.radius, pill.top);
 
     x.lineTo(
       pill.left + pill.width - pill.radius,
@@ -702,10 +755,7 @@ $('#story-btn').addEventListener('click', async () => {
       pill.radius
     );
 
-    x.lineTo(
-      pill.left + pill.radius,
-      pill.top + pill.height
-    );
+    x.lineTo(pill.left + pill.radius, pill.top + pill.height);
 
     x.arcTo(
       pill.left,
@@ -715,10 +765,7 @@ $('#story-btn').addEventListener('click', async () => {
       pill.radius
     );
 
-    x.lineTo(
-      pill.left,
-      pill.top + pill.radius
-    );
+    x.lineTo(pill.left, pill.top + pill.radius);
 
     x.arcTo(
       pill.left,
@@ -810,6 +857,7 @@ $('#story-btn').addEventListener('click', async () => {
     btn.disabled = false;
     btn.textContent = old;
   }
+
 });
 
 })();
