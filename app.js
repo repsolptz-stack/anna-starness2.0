@@ -9,7 +9,7 @@ const cards = $$('.audio-card');
 const buttons = $$('.play-btn');
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const siteUrl = 'https://annastarness.com/';
+const siteUrl = 'https://repsolptz-stack.github.io/anna-starness2.0/';
 
 let activeTitle = 'Безупречная любовь';
 let transitionBusy = false;
