@@ -1090,13 +1090,12 @@ body.audio-playing .cta-eq span{
 }
 
 /* ============ REVEAL ============ */
-html.js .reveal{opacity:0}
 .reveal{
-  opacity:0;
   transform:translateY(18px);
   filter:blur(6px);
   transition:opacity 1s,transform 1s,filter 1s;
 }
+html.js .reveal:not(.active){opacity:0}
 .reveal.active{
   opacity:1;
   transform:none;
