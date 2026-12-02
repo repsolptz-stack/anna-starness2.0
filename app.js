@@ -20,6 +20,15 @@ let recTimer = null;
 
 const visualizers = new Map();
 
+function setVolume(audio, value) {
+  const item = visualizers.get(audio);
+  if (item && item.gain) {
+    item.gain.gain.value = value;
+  } else {
+    audio.volume = value;
+  }
+}
+
 /* TOAST */
 let toastEl = null;
 let toastTimer = null;
@@ -144,14 +153,17 @@ function connectVisualizer(audio, item) {
 
     const source = audioContext.createMediaElementSource(audio);
     const analyser = audioContext.createAnalyser();
+    const gain = audioContext.createGain();
 
     analyser.fftSize = 256;
     analyser.smoothingTimeConstant = .82;
 
-    source.connect(analyser);
+    source.connect(gain);
+    gain.connect(analyser);
     analyser.connect(audioContext.destination);
 
     item.analyser = analyser;
+    item.gain = gain;
     item.data = new Uint8Array(analyser.frequencyBinCount);
 
   } catch (e) {
@@ -229,6 +241,9 @@ function fade(audio, target, duration = 420) {
     previous.finish();
   }
 
+  const item = visualizers.get(audio);
+  const useGain = item && item.gain;
+
   return new Promise(resolve => {
     const job = {
       raf: 0,
@@ -242,7 +257,7 @@ function fade(audio, target, duration = 420) {
 
     fadeJobs.set(audio, job);
 
-    const from = audio.volume;
+    const from = useGain ? item.gain.gain.value : audio.volume;
     const start = performance.now();
     const ms = reduced ? 0 : Math.max(0, duration);
 
@@ -252,10 +267,12 @@ function fade(audio, target, duration = 420) {
       const p = ms === 0 ? 1 : Math.min(1, (now - start) / ms);
       const ease = p * p * (3 - 2 * p);
 
-      audio.volume = Math.max(
-        0,
-        Math.min(1, from + (target - from) * ease)
-      );
+      const value = Math.max(0, Math.min(1, from + (target - from) * ease));
+      if (useGain) {
+        item.gain.gain.value = value;
+      } else {
+        audio.volume = value;
+      }
 
       if (p < 1) {
         job.raf = requestAnimationFrame(frame);
@@ -284,7 +301,7 @@ async function toggleTrack(id) {
     if (!audio.paused) {
       await fade(audio, 0, 720);
       audio.pause();
-      audio.volume = 1;
+      setVolume(audio, 1);
       return;
     }
 
@@ -299,7 +316,7 @@ async function toggleTrack(id) {
           })
         : Promise.resolve();
 
-    audio.volume = 0;
+    setVolume(audio, 0);
 
     const playPromise = audio.play();
 
@@ -329,7 +346,7 @@ async function toggleTrack(id) {
 
     others.forEach(other => {
       other.pause();
-      other.volume = 1;
+      setVolume(other, 1);
       resetUI(other);
       other.closest('.audio-card')?.classList.remove('track-exit');
     });
@@ -339,7 +356,7 @@ async function toggleTrack(id) {
       audio.pause();
     } catch (_) {}
 
-    audio.volume = 1;
+    setVolume(audio, 1);
     resetUI(audio);
     syncRec();
 
