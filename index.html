@@ -113,9 +113,6 @@
 
 <link rel="stylesheet" href="./style.css">
 
-<script type="module">
-  import { animate, stagger, inView } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
-</script>
 </head>
 
 <body>
@@ -496,7 +493,7 @@
 <script src="./app.js"></script>
 
 <script type="module">
-import { animate, stagger, inView } from "https://cdn.jsdelivr.net/npm/motion@latest/+esm"
+import { animate, stagger, inView } from "https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm"
 
 // 1. Hero — последовательное появление
 animate("#hero-caption",   { opacity: [0, 1], y: [20, 0] }, { duration: 0.6, ease: "easeOut" })
