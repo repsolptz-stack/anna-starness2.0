@@ -537,9 +537,9 @@ buttons.forEach(btn => {
 
 /* MOOD SWITCH — с сохранением выбора */
 function applyTheme(theme) {
-  document.body.classList.remove('theme-ether', 'theme-fire');
+  document.body.classList.remove('theme-ether', 'theme-fire', 'theme-ocean', 'theme-void');
   $$('[data-theme]').forEach(b => {
-    b.classList.remove('ether-active', 'fire-active');
+    b.classList.remove('ether-active', 'fire-active', 'ocean-active', 'void-active');
     b.setAttribute('aria-pressed', 'false');
   });
   document.body.classList.add(`theme-${theme}`);
@@ -549,7 +549,7 @@ function applyTheme(theme) {
 }
 
 const savedTheme = localStorage.getItem('anna-starness-theme');
-if (savedTheme && (savedTheme === 'ether' || savedTheme === 'fire')) {
+if (savedTheme && ['ether', 'fire', 'ocean', 'void'].includes(savedTheme)) {
   applyTheme(savedTheme);
 }
 
