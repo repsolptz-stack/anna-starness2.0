@@ -19,6 +19,16 @@ body.theme-fire{
   --glow:rgba(184,74,39,.7);
   --ambient:rgba(184,74,39,.15);
 }
+body.theme-ocean{
+  --accent:#1e90b8;
+  --glow:rgba(30,144,184,.7);
+  --ambient:rgba(30,144,184,.15);
+}
+body.theme-void{
+  --accent:#6d2ea0;
+  --glow:rgba(109,46,160,.7);
+  --ambient:rgba(109,46,160,.15);
+}
 
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:5rem}
@@ -79,7 +89,9 @@ main,header,footer,nav,.hero-content{position:relative}
   transition:opacity 1s;
 }
 body.theme-ether .mood-ambient,
-body.theme-fire .mood-ambient{opacity:1}
+body.theme-fire .mood-ambient,
+body.theme-ocean .mood-ambient,
+body.theme-void .mood-ambient{opacity:1}
 body.audio-playing .mood-ambient{
   opacity:.9;
   animation:glow 4s ease-in-out infinite alternate;
@@ -486,6 +498,14 @@ body.audio-playing .mood-ambient{
   box-shadow:0 0 35px var(--glow);
 }
 .mood-item.fire-active{
+  border-color:var(--accent);
+  box-shadow:0 0 35px var(--glow);
+}
+.mood-item.ocean-active{
+  border-color:var(--accent);
+  box-shadow:0 0 35px var(--glow);
+}
+.mood-item.void-active{
   border-color:var(--accent);
   box-shadow:0 0 35px var(--glow);
 }
