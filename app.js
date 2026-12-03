@@ -619,6 +619,20 @@ window.addEventListener('scroll', () => {
 
 }, { passive: true });
 
+/* HERO PARALLAX */
+const heroBg = $('.hero-bg');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (heroBg && !reducedMotion) {
+  window.addEventListener('scroll', () => {
+    const hero = $('header');
+    if (!hero) return;
+    const heroBottom = hero.getBoundingClientRect().bottom;
+    if (heroBottom <= 0) return;
+    heroBg.style.transform = `translateY(${window.scrollY * 0.3}px)`;
+  }, { passive: true });
+}
+
 /* STORY GENERATOR */
 $('#story-btn').addEventListener('click', async () => {
   const btn = $('#story-btn');
